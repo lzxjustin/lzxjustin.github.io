@@ -1,5 +1,5 @@
 // Socket, the pixel cat. Ported from https://fffeifang.github.io (cat.js by Fei Fang), minus the wand game,
-// plus a table: every so often the cat hops up and pushes the cup off it.
+// plus "Knock cup" in its menu: a table appears, the cat hops up and pushes the cup off it, and the table goes away.
 // It never stops or walks over text. With reduced motion requested it just naps in the corner.
 (function () {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,6 +151,7 @@
   };
   Object.keys(F).forEach(function (k) { F[k][1] = F[k][1].map(paint); });
 
+  var MUG = ['KKKKKKKK...', 'KFFFFFFK...', 'KEEEEEEKKK.', 'KEHEEEEK.KK', 'KEHEEEEK..K', 'KEHEEEEK.KK', 'KEEEEEEKKK.', 'KEEEEEEK...', '.KKKKKK....'];
   var cat = document.createElement('div');
   cat.className = 'cat';
   cat.setAttribute('aria-hidden', 'true');
@@ -165,6 +166,7 @@
   var menu = document.createElement('div');    // opens when the cat is clicked
   menu.className = 'cat-say cat-menu';
   [['Feed', ['..EEEE...E', '.EEEEEE.EE', 'ENEEEEEEEE', '.EEEEEE.EE', '..EEEE...E'], feed],
+   ['Knock cup', MUG, knock],
    ['Cat tree', ['ZZZZZ.....', '..S.......', '..G..ZZZZZ', '..S....S..', '..G....G..', '..S....S..', 'KKKKKKKKKK'], giveTree]
   ].forEach(function (m) {
     var b = document.createElement('button');
@@ -283,6 +285,7 @@
   function openMenu(now) {
     wantMenu = false; goal = null; after = null; route = [];
     set('sit', 8000, now);
+    menu.children[1].hidden = deskOn || !deskFits();
     menu.lastChild.hidden = !treeFits();
     menu.lastChild.lastChild.nodeValue = tree ? 'Put tree away' : 'Cat tree';
     placeBubble(menu, true);
@@ -354,17 +357,17 @@
     if (!route.length) route.push(null);       // null marks the top
   }
   function landed(now) {
-    if (perch === desk && desk) return stare(now);
+    if (deskOn && perch === desk) return stare(now);
     if (!route.length) return;
     if (route[0] === null) { route = []; hearts(3); return speak('I love it!', 2400, now); }
     set('sit', 320, now); after = climb;
   }
 
   // ---------- The table and the cup ----------
-  // The cup slides along the table when the paw hits it, tips over the edge, breaks, and is replaced a little later.
-  var desk = null, DESK = 144, TALL = 60, nextPrank = 0;
+  // The cup slides along the table when the paw hits it, tips over the edge, breaks, and is swept away with the table.
+  var desk = null, DESK = 144, TALL = 60, deskOn = false;
   var cup = { x: 0, y: 0, v: 0, vy: 0, turn: 0, state: 'gone', at: 0, hitAt: 0 };   // x: left edge on the table; y: height fallen
-  var CUP = 82, mug = icon(['KKKKKKKK...', 'KFFFFFFK...', 'KEEEEEEKKK.', 'KEHEEEEK.KK', 'KEHEEEEK..K', 'KEHEEEEK.KK', 'KEEEEEEKKK.', 'KEEEEEEK...', '.KKKKKK....']);
+  var CUP = 82, mug = icon(MUG);
   var shards = [['KKK.', 'KEEK', '.KEK', '..K.'], ['.KK', 'KEK', 'KK.'], ['KKKK', 'KEEK', 'KKK.'], ['.KK.', 'K..K', '.KKK']].map(icon);
   var spill = icon(['..FFFFFFFF..FF', 'FFFFFFFFFFFFF.']);
   function putDesk() {
@@ -380,17 +383,22 @@
     desk.appendChild(c); desk.appendChild(spill); desk.appendChild(mug);
     shards.forEach(function (s) { s.className = 'cat-shard'; desk.appendChild(s); });
     document.body.appendChild(desk);
-    fitDesk(); newCup();
+    fitDesk();
+  }
+  function deskFits() {
+    return !!floorSpan() && floor() - TALL - HALF() * 1.4 > document.querySelector('header .social').getBoundingClientRect().bottom;
   }
   function fitDesk() {
-    var side = document.querySelector('header .social').getBoundingClientRect();
-    desk.style.display = floorSpan() && floor() - TALL - HALF() * 1.4 > side.bottom ? '' : 'none';
+    if (deskOn && !deskFits()) deskOn = false;
+    desk.style.display = deskOn ? '' : 'none';
     desk.style.left = document.querySelector('section').getBoundingClientRect().left - 200 + 'px';
   }
-  function deskReady() { return desk && desk.style.display !== 'none' && usable(desk) && cup.state === 'up'; }
-  function newCup() {
+  function knock(now) {                        // from the menu: bring the table in, then go for the cup
+    route = []; goal = null;
     cup.x = CUP; cup.y = cup.v = cup.vy = cup.turn = cup.hitAt = 0; cup.state = 'up';
     desk.classList.remove('broken');
+    deskOn = true; fitDesk();
+    set('sit', 900, now); after = decide;
   }
   function deskLeft() { return desk.getBoundingClientRect().left; }
   function besideCup() { return clamp(deskLeft() + cup.x - 32, span(desk)); }
@@ -415,7 +423,7 @@
     };
   }
   function moveCup(now, dt) {
-    if (cup.state === 'gone') { if (now > cup.at) newCup(); }
+    if (cup.state === 'gone') { if (now > cup.at && perch !== desk) { deskOn = false; fitDesk(); } }
     else if (cup.state === 'up') {
       if (cup.hitAt && now > cup.hitAt) { cup.hitAt = 0; if (act === 'swipe') cup.v = cup.x > 108 ? 170 : 105; }
       cup.x += cup.v * dt; cup.v = Math.max(0, cup.v - 330 * dt);
@@ -424,7 +432,7 @@
     } else {
       cup.vy += 750 * dt; cup.x += cup.v * dt; cup.y += cup.vy * dt; cup.turn += 330 * dt;
       if (cup.y >= TALL - 4) {                 // crash
-        cup.state = 'gone'; cup.at = now + 9000; nextPrank = now + rnd(25000, 40000);
+        cup.state = 'gone'; cup.at = now + 6500;
         spill.style.left = cup.x - 6 + 'px';
         shards.forEach(function (s, i) { s.style.left = cup.x + 4 + 'px'; s.style.setProperty('--dx', [-24, -9, 8, 20][i] + 'px'); s.style.setProperty('--up', [-16, -28, -24, -14][i] + 'px'); });
         desk.classList.add('broken');
@@ -464,8 +472,8 @@
 
   function decide(now) {
     intro();
-    if (desk && perch === desk) return jump(null, clamp(deskLeft() - 50, span(null)), now);
-    if (now > nextPrank && deskReady()) return prank(now);
+    if (deskOn && cup.state === 'up') return perch === desk ? stare(now) : prank(now);
+    if (perch === desk) return jump(null, clamp(deskLeft() - 50, span(null)), now);
     if (now > nextTalk && placeBubble(say)) {
       nextTalk = now + rnd(18000, 32000);
       return set('talk', 4200, now);
@@ -537,7 +545,7 @@
         if (now > until) { closeMenu(); var f = after; after = null; if (f) f(now); else decide(now); }
       }
     }
-    if (desk) moveCup(now, dt);
+    if (deskOn) moveCup(now, dt);
     draw(now);
     requestAnimationFrame(frame);
   }
@@ -571,7 +579,7 @@
     if (!cat.contains(e.target) && menu.classList.contains('on')) { closeMenu(); until = 0; }
   });
   addEventListener('resize', fitTree);
-  putDesk(); nextPrank = performance.now() + 9000;
+  putDesk();
   addEventListener('resize', fitDesk);
   try { if (localStorage.getItem('cat-tree')) putTree(false); } catch (e) {}
   y = floor();

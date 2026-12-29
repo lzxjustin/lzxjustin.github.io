@@ -31,6 +31,7 @@
 @keyframes cat-tree { 0% { transform: scaleY(0); } 70% { transform: scaleY(1.08); } 100% { transform: none; } }
 
 .cat-desk { position: fixed; bottom: 0; width: 144px; height: 60px; z-index: 9; pointer-events: none; }
+.cat-desk { transform-origin: 50% 100%; animation: cat-tree .5s steps(8) both; }
 .cat-desk canvas { position: absolute; left: 0; bottom: 0; width: 144px; height: 60px; image-rendering: pixelated; }
 .cat-desk .cat-cup { bottom: 58px; width: 22px; height: 18px; transform-origin: 8px 50%; }
 .cat-desk .cat-shard { width: 8px; height: 8px; visibility: hidden; }
