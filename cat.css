@@ -1,0 +1,45 @@
+/* Socket the pixel cat (see cat.js) */
+.cat { --px: 2px; position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 10; pointer-events: none; transition: opacity .3s; }
+.cat.away { opacity: 0; transition: none; }
+.cat canvas { position: absolute; left: calc(var(--px) * -20); bottom: 0; width: calc(var(--px) * 40); height: calc(var(--px) * 28); image-rendering: pixelated; }
+.cat b { position: absolute; left: calc(var(--px) * -13); bottom: 0; width: calc(var(--px) * 26); height: calc(var(--px) * 22); pointer-events: auto; cursor: pointer; user-select: none; touch-action: manipulation; }
+.cat.away b { pointer-events: none; }
+.cat i { position: absolute; left: 0; bottom: calc(var(--px) * 23); width: calc(var(--px) * 7); height: calc(var(--px) * 6); background: #e35e69; clip-path: polygon(14.3% 0, 42.9% 0, 42.9% 16.7%, 57.1% 16.7%, 57.1% 0, 85.7% 0, 85.7% 16.7%, 100% 16.7%, 100% 50%, 85.7% 50%, 85.7% 66.7%, 71.4% 66.7%, 71.4% 83.3%, 57.1% 83.3%, 57.1% 100%, 42.9% 100%, 42.9% 83.3%, 28.6% 83.3%, 28.6% 66.7%, 14.3% 66.7%, 14.3% 50%, 0 50%, 0 16.7%, 14.3% 16.7%); animation: cat-heart 1.3s ease-out both; }
+.cat em { position: absolute; left: -4px; bottom: 24px; width: 8px; height: 8px; background: #b98b90; animation: cat-puff .55s steps(6) both; }
+@keyframes cat-heart { 0% { opacity: 1; transform: translate(-50%, 0) scale(.6); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), -56px); } }
+@keyframes cat-puff { 100% { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; } }
+
+.cat-say { position: absolute; padding: 5px 9px; background: #fffefb; color: #4a3a36; white-space: nowrap; text-align: center; font: 700 12px/1.35 Menlo, "PingFang SC", "Microsoft YaHei", monospace; box-shadow: 0 -2px #4a3a36, 0 2px #4a3a36, -2px 0 #4a3a36, 2px 0 #4a3a36; opacity: 0; transform: translateY(6px); transition: opacity .18s steps(3), transform .18s steps(3); }
+.cat-say.on { opacity: 1; transform: none; }
+.cat-say span { display: block; }
+.cat-say span + span { color: #41705b; }
+.cat-say::after { content: ""; position: absolute; width: 6px; height: 6px; background: #fffefb; box-shadow: 2px 0 #4a3a36, -2px 0 #4a3a36, 0 2px #4a3a36; }
+.cat-say[data-side="up"]::after { left: calc(var(--tip) - 3px); top: 100%; }
+.cat-say[data-side="right"]::after { right: 100%; bottom: 8px; box-shadow: 0 2px #4a3a36, 0 -2px #4a3a36, -2px 0 #4a3a36; }
+.cat-say[data-side="left"]::after { left: 100%; bottom: 8px; box-shadow: 0 2px #4a3a36, 0 -2px #4a3a36, 2px 0 #4a3a36; }
+.cat-menu { padding: 3px; visibility: hidden; }
+.cat-menu.on { visibility: visible; pointer-events: auto; }
+.cat-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cat-menu button:hover { background: #f6e6ca; }
+.cat-menu button[hidden] { display: none; }
+.cat-menu canvas { position: static; width: 22px; height: auto; }
+
+.cat-tree { position: fixed; bottom: 0; width: 120px; height: 160px; z-index: 9; pointer-events: none; }
+.cat-tree canvas { width: 120px; height: 160px; image-rendering: pixelated; }
+.cat-tree.grow canvas { transform-origin: 50% 100%; animation: cat-tree .5s steps(8) both; }
+.cat-step { position: absolute; width: 60px; height: 10px; }
+@keyframes cat-tree { 0% { transform: scaleY(0); } 70% { transform: scaleY(1.08); } 100% { transform: none; } }
+
+.cat-desk { position: fixed; bottom: 0; width: 144px; height: 60px; z-index: 9; pointer-events: none; }
+.cat-desk canvas { position: absolute; left: 0; bottom: 0; width: 144px; height: 60px; image-rendering: pixelated; }
+.cat-desk .cat-cup { bottom: 58px; width: 22px; height: 18px; transform-origin: 8px 50%; }
+.cat-desk .cat-shard { width: 8px; height: 8px; visibility: hidden; }
+.cat-desk .cat-spill { width: 28px; height: 4px; visibility: hidden; }
+.cat-desk.broken .cat-cup { visibility: hidden; }
+.cat-desk.broken .cat-shard { visibility: visible; animation: cat-shard .45s linear both, cat-gone .4s 6s forwards; }
+.cat-desk.broken .cat-spill { visibility: visible; animation: cat-gone .4s 6s forwards; }
+@keyframes cat-shard { 0% { transform: none; } 45% { transform: translate(calc(var(--dx) * .5), var(--up)) rotate(120deg); } 100% { transform: translate(var(--dx), 0) rotate(270deg); } }
+@keyframes cat-gone { to { opacity: 0; } }
+
+@media (max-width: 860px) { .cat { --px: 1.5px; } }
+@media print { .cat, .cat-tree, .cat-desk { display: none !important; } }
