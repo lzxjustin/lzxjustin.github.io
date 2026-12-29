@@ -1,5 +1,5 @@
 // Socket, the pixel cat. Ported from https://fffeifang.github.io (cat.js by Fei Fang), minus the wand game,
-// plus "Knock cup" in its menu: a table appears, the cat hops up and pushes the cup off it, and the table goes away.
+// plus a table: at random moments it appears, the cat hops up and pushes the cup off it, and the table goes away.
 // It never stops or walks over text. With reduced motion requested it just naps in the corner.
 (function () {
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8,6 +8,28 @@
   var INK = { K: '#4a3a36', D: '#66544e', B: '#93807a', W: '#fffaf5', S: '#eadbcf', G: '#d8c4b5', P: '#f6a9b6',
               R: '#fbc6cd', E: '#7cc4f2', N: '#2b2226', H: '#ffffff', T: '#ee6f86', Z: '#69a079',
               F: '#b5743f', M: '#e35e69', V: '#9c2f3f', Y: '#ffd66b' };
+  // Christmas outfit and tree, 1 December to 6 January by the visitor's date. Also from Fei's page.
+  // Add ?season=xmas or ?season=none to the address to preview either look.
+  var asked = (/[?&]season=(\w+)/.exec(location.search) || [])[1], today = new Date();
+  var md = (today.getMonth() + 1) * 100 + today.getDate();
+  var season = asked ? asked.replace('none', '') : md >= 1201 || md <= 106 ? 'xmas' : '';
+  function greeting() { return md >= 1231 || md <= 106 ? 'Happy New Year!' : md > 1226 && md < 1231 ? 'Happy holidays!' : 'Merry Christmas!'; }
+  var plain = false;                           // true while drawing frames that have their own headgear
+  // Drawn on top of every head; ox, oy is the head's top left corner.
+  function dress(g, ox, oy) {
+    if (season === 'xmas') {
+      g.lay(function (g) {                     // scarf
+        g.box(ox + 4, oy + 14, 18, 2, 'Z'); [6, 11, 16].forEach(function (x) { g.box(ox + x, oy + 14, 2, 2, 'W'); });
+        g.box(ox + 17, oy + 16, 3, 2, 'Z'); g.box(ox + 17, oy + 18, 3, 1, 'W');
+      });
+      if (!plain) g.lay(function (g) {         // hat, tip flopped to one side
+        g.box(ox + 7, oy, 12, 1, 'M'); g.box(ox + 8, oy - 1, 11, 1, 'M'); g.box(ox + 10, oy - 2, 10, 1, 'M'); g.box(ox + 12, oy - 3, 7, 1, 'M');
+        g.box(ox + 8, oy, 3, 1, 'V');
+        g.box(ox + 6, oy + 1, 14, 2, 'W'); g.box(ox + 6, oy + 2, 14, 1, 'S');
+        g.box(ox + 19, oy - 2, 3, 3, 'W');
+      });
+    }
+  }
   // Left half of the face; the right half mirrors it.
   var FACE = ['..DD.........', '..DPDD.......', '..DPPDBBBBBBB', '..DDBBBBBBBBB', '.BBBBBBBBBBBB', '.BBBBBBBBBBBW',
               '.WBBBBBBBBBWW', '.WBBNNNBBBBWW', '.WBNNNNNBBWWW', '.WBNNNNNBBWWW', '.WBNEEENBWWWP', '.WWBEEEBWWKWK',
@@ -26,11 +48,12 @@
       });
     });
     Object.keys(g.c).forEach(function (n) { me.c[n] = g.c[n]; });
+    if (draw.at) dress(this, draw.at[0], draw.at[1]);
     return this;
   };
   Grid.prototype.also = function (draw) { draw(this); return this; };
   function head(ox, oy, mood) {
-    return function (g) {
+    var f = function (g) {
       FACE.forEach(function (r, y) {
         for (var x = 0; x < 13; x++) if (r[x] !== '.') { g.dot(ox + x, oy + y, r[x]); g.dot(ox + 25 - x, oy + y, r[x]); }
       });
@@ -44,6 +67,8 @@
       if (mood === 'talk') { g.box(ox + 12, oy + 12, 2, 2, 'T'); g.box(ox + 12, oy + 14, 2, 1, 'K'); }
       if (mood === 'lick2') { g.box(ox + 12, oy + 12, 2, 1, 'T'); }
     };
+    f.at = [ox, oy];
+    return f;
   }
   // Sitting: the head is 26 wide, the body a 5-row strip below it.
   function sit(mood, sway, nod) {
@@ -134,6 +159,8 @@
     Object.keys(g.c).forEach(function (n) { q.fillStyle = INK[g.c[n]]; q.fillRect(n % W, n / W | 0, 1, 1); });
     return c;
   }
+  function bare(draw) { return function (a, b, c) { plain = true; var g = draw(a, b, c); plain = false; return g; }; }
+  devil = bare(devil);
   // act: [milliseconds per frame, frames]
   var F = {
     sit: [260, [sit('', 0, 0), sit('', 0, 0), sit('', 1, 0), sit('', 1, 0), sit('', 2, 0), sit('', 2, 0), sit('', 1, 0), sit('shut', 1, 0)]],
@@ -166,7 +193,6 @@
   var menu = document.createElement('div');    // opens when the cat is clicked
   menu.className = 'cat-say cat-menu';
   [['Feed', ['..EEEE...E', '.EEEEEE.EE', 'ENEEEEEEEE', '.EEEEEE.EE', '..EEEE...E'], feed],
-   ['Knock cup', MUG, knock],
    ['Cat tree', ['ZZZZZ.....', '..S.......', '..G..ZZZZZ', '..S....S..', '..G....G..', '..S....S..', 'KKKKKKKKKK'], giveTree]
   ].forEach(function (m) {
     var b = document.createElement('button');
@@ -285,7 +311,6 @@
   function openMenu(now) {
     wantMenu = false; goal = null; after = null; route = [];
     set('sit', 8000, now);
-    menu.children[1].hidden = deskOn || !deskFits();
     menu.lastChild.hidden = !treeFits();
     menu.lastChild.lastChild.nodeValue = tree ? 'Put tree away' : 'Cat tree';
     placeBubble(menu, true);
@@ -303,12 +328,22 @@
     var c = document.createElement('canvas'), q, k;
     c.width = 60; c.height = 80; q = c.getContext('2d');
     function box(x, y, w, h, ink) { q.fillStyle = INK[ink]; q.fillRect(x, y, w, h); }
+    function put(x, y, rows) { q.drawImage(icon(rows), x, y); }
     function post(x, y) { box(x - 1, y, 7, 78 - y, 'K'); for (k = y; k < 77; k++) box(x, k, 5, 1, k % 3 ? 'G' : 'F'); }
     function shelf(x, y) { box(x, y - 1, 30, 7, 'K'); box(x - 1, y, 32, 5, 'K'); box(x, y, 30, 5, 'Z'); box(x + 1, y, 28, 1, 'S'); }
     post(12, 10); post(44, 34);
     shelf(1, 6); shelf(29, 31); shelf(1, 54);
-    box(54, 36, 1, 8, 'K'); box(52, 44, 5, 5, 'K'); box(53, 43, 3, 7, 'K'); box(53, 44, 3, 5, 'M'); box(52, 45, 5, 3, 'M'); box(53, 45, 1, 1, 'R');
+    box(54, 36, 1, 8, 'K'); if (season !== 'xmas') { box(52, 44, 5, 5, 'K'); box(53, 43, 3, 7, 'K'); box(53, 44, 3, 5, 'M'); box(52, 45, 5, 3, 'M'); box(53, 45, 1, 1, 'R'); }
     box(2, 74, 56, 6, 'K'); box(3, 75, 54, 4, 'Z'); box(3, 75, 54, 1, 'S');
+    if (season === 'xmas') {
+      [[1, 6], [29, 31], [1, 54]].forEach(function (a, n) {
+        box(a[0] + 1, a[1], 28, 1, 'H'); [3, 10, 17, 25].forEach(function (k) { box(a[0] + k, a[1] + 1, 3, 1, 'H'); });      // snow
+        for (k = 0; k < 6; k++) { var ly = a[1] + 6 + (k % 2 ? 2 : 1); box(a[0] + 2 + k * 5, a[1] + 6, 1, ly - a[1] - 5, 'K'); box(a[0] + 1 + k * 5, ly, 2, 2, ['M', 'Y', 'E'][(k + n) % 3]); }   // lights
+      });
+      [16, 24, 32, 40, 64].forEach(function (y) { box(11, y, 3, 2, 'Z'); box(13, y + 1, 3, 2, 'Z'); box(15, y + 2, 3, 2, 'Z'); });   // garland
+      put(10, 2, ['....K....', '...KYK...', '.KKYYYKK.', 'KYYYYYYYK', '.KYYYYYK.', '.KYYKYYK.', '.KYK.KYK.', '..K...K..']);
+      put(51, 43, ['..KKK..', '.KMMMK.', 'KMRMMMK', 'KYYYYYK', 'KMMMMMK', '.KMMMK.', '..KKK..']);
+    }
     return c;
   }
   function treeFits() {
@@ -389,11 +424,14 @@
     return !!floorSpan() && floor() - TALL - HALF() * 1.4 > document.querySelector('header .social').getBoundingClientRect().bottom;
   }
   function fitDesk() {
-    if (deskOn && !deskFits()) deskOn = false;
+    if (deskOn && !deskFits()) { deskOn = false; nextKnock = performance.now() + rnd(KNOCK[0], KNOCK[1]) * 1000; }
     desk.style.display = deskOn ? '' : 'none';
     desk.style.left = document.querySelector('section').getBoundingClientRect().left - 200 + 'px';
   }
-  function knock(now) {                        // from the menu: bring the table in, then go for the cup
+  // Seconds between knocks are random, KNOCK[0] to KNOCK[1]; the first one comes sooner.
+  var KNOCK = [20, 90], nextKnock = performance.now() + rnd(6, 40) * 1000;
+  function knock(now) {                        // bring the table in, then go for the cup
+    nextKnock = Infinity;
     route = []; goal = null;
     cup.x = CUP; cup.y = cup.v = cup.vy = cup.turn = cup.hitAt = 0; cup.state = 'up';
     desk.classList.remove('broken');
@@ -432,7 +470,7 @@
     } else {
       cup.vy += 750 * dt; cup.x += cup.v * dt; cup.y += cup.vy * dt; cup.turn += 330 * dt;
       if (cup.y >= TALL - 4) {                 // crash
-        cup.state = 'gone'; cup.at = now + 6500;
+        cup.state = 'gone'; cup.at = now + 6500; nextKnock = cup.at + rnd(KNOCK[0], KNOCK[1]) * 1000;
         spill.style.left = cup.x - 6 + 'px';
         shards.forEach(function (s, i) { s.style.left = cup.x + 4 + 'px'; s.style.setProperty('--dx', [-24, -9, 8, 20][i] + 'px'); s.style.setProperty('--up', [-16, -28, -24, -14][i] + 'px'); });
         desk.classList.add('broken');
@@ -470,10 +508,13 @@
     }
   }
 
+  var nextGreet = performance.now() + 9000;
   function decide(now) {
     intro();
     if (deskOn && cup.state === 'up') return perch === desk ? stare(now) : prank(now);
     if (perch === desk) return jump(null, clamp(deskLeft() - 50, span(null)), now);
+    if (!deskOn && now > nextKnock && deskFits()) return knock(now);
+    if (season && now > nextGreet) { nextGreet = now + rnd(50000, 80000); return speak(greeting(), 3200, now); }
     if (now > nextTalk && placeBubble(say)) {
       nextTalk = now + rnd(18000, 32000);
       return set('talk', 4200, now);
