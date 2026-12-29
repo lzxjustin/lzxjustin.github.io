@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chung-Hsiang Lo | University of California, Santa Cruz</title>
+<meta name="description" content="Chung-Hsiang Lo, Ph.D. student at UC Santa Cruz working on scalable and efficient inference systems for LLMs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css">
+<style>
+:root { --text: #595959; --strong: #222; --navy: #043361; --link: #39c; --badge: #002d72; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--text); font: 400 18px/1.55 "Crimson Pro", Georgia, serif; }
+a { color: var(--link); text-decoration: none; }
+section a:hover { text-decoration: underline; }
+strong { color: var(--strong); font-weight: 500; }
+h1, h2 { color: var(--navy); font-weight: 500; line-height: 1.1; }
+h1 { font-size: 31px; margin: 24px 0 22px; }
+h2 { font-size: 28px; margin: 34px 0 16px; }
+section h2:first-child { margin-top: 0; }
+p { margin: 0 0 20px; }
+
+.wrapper { max-width: 1200px; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 80px; }
+header { position: sticky; top: 0; align-self: start; padding-top: 96px; text-align: center; }
+section { padding: 80px 0 50px; }
+
+.avatar { width: 124px; height: 124px; margin: 0 auto; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--navy); color: #fff; font-size: 44px; }
+.position { font-size: 19px; }
+.email { font: 15px/2 ui-monospace, Menlo, monospace; }
+.social { margin-top: 24px; display: flex; justify-content: center; gap: 34px; font-size: 22px; }
+.social a { color: var(--navy); }
+.social a:hover { color: var(--link); }
+
+.interests { margin: 0; padding-left: 46px; }
+
+.publications { list-style: none; margin: 0; padding: 0; }
+.pub { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; margin-bottom: 38px; padding-left: 20px; }
+.teaser { position: relative; align-self: start; margin-top: 6px; }
+.teaser svg, .teaser img { display: block; width: 100%; height: 140px; object-fit: contain; border-radius: 8px; background: #f7f7f7; box-shadow: 3px 3px 6px #888; }
+.badge { position: absolute; top: 3px; left: -5px; padding: 4px 16px; border-radius: 2px; background: var(--badge); color: #fff; font-size: 13px; font-weight: 700; line-height: 1; box-shadow: 0 2px 5px rgba(0,0,0,.16), 0 2px 10px rgba(0,0,0,.12); }
+.title { font-weight: 700; }
+.periodical { font-style: italic; }
+.links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.links a { padding: 2px 10px; border: 1px solid #000; color: #000; font-size: 13.5px; line-height: 1.3; }
+.links a:hover { background: #000; color: #fff; text-decoration: none; }
+.footer { margin-top: 50px; font-size: 14px; }
+
+@media (max-width: 860px) {
+  .wrapper { display: block; padding: 0 22px; }
+  header { position: static; padding-top: 44px; }
+  section { padding-top: 44px; }
+}
+@media (max-width: 560px) {
+  .pub { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-left: 5px; }
+  .teaser { width: 210px; }
+  .interests { padding-left: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header>
+  <!-- Photo: put avatar.jpg next to this file, then replace the next line with
+       <img class="avatar" src="avatar.jpg" alt="Chung-Hsiang Lo"> -->
+  <div class="avatar" aria-hidden="true">CL</div>
+  <h1>Chung-Hsiang Lo</h1>
+  <div class="position">First-year Ph.D. student</div>
+  <div>University of California, Santa Cruz</div>
+  <div class="email">clo130@ucsc.edu</div>
+  <div class="social">
+    <a href="https://scholar.google.com/citations?user=tErQsxIAAAAJ&amp;hl=en" aria-label="Google Scholar"><i class="ai ai-google-scholar"></i></a>
+    <a href="https://www.linkedin.com/in/chunghsiang-lo-8987b4325/" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+  </div>
+</header>
+
+<section>
+  <h2>About Me</h2>
+  <p>I am currently a first-year Ph.D. student in Computer Science and Engineering at University of California, Santa Cruz. My advisor is Prof. <a href="https://qianlabucsc.github.io/">Chen Qian</a>. I received my M.S. in Computer Science from Northeastern University (Silicon Valley Campus) in May 2026 and my B.Eng. in Computer Science and Technology from East China Normal University (ECNU) in June 2024.</p>
+
+  <h2>Research Interests</h2>
+  <p>I work on scalable and efficient inference systems for LLMs. I am also interested in algorithm design for language models:</p>
+  <ul class="interests">
+    <li><strong>Distributed LLM Inference:</strong> Disaggregated serving with load- and cache-aware request routing.</li>
+    <li><strong>KV Cache Management:</strong> Retrieval-aware cache retention and RDMA-backed KV pools for RAG and agent-memory workloads.</li>
+    <li><strong>Algorithms for Language Models:</strong> How input representation affects reasoning on structured tasks.</li>
+  </ul>
+
+  <h2>Publications</h2>
+  <ul class="publications">
+
+    <li class="pub">
+      <div class="teaser">
+        <!-- Placeholder drawing: replace the <svg> with <img src="tessera.png" alt=""> -->
+        <svg viewBox="0 0 210 140" aria-hidden="true" font-family="sans-serif" font-size="10" text-anchor="middle">
+          <g fill="#dbe8f6" stroke="#043361"><rect x="12" y="42" width="76" height="26" rx="3"/><rect x="122" y="42" width="76" height="26" rx="3"/></g>
+          <rect x="12" y="98" width="186" height="26" rx="3" fill="#e3f1e4" stroke="#3b7a45"/>
+          <g fill="#222"><text x="50" y="58">Retrieval</text><text x="160" y="58">Generation</text><text x="105" y="114">KV pool (RDMA)</text></g>
+          <g stroke="#555" fill="none"><path d="M88 55H118M50 68V94M160 98V72"/></g>
+          <path d="M122 55l-6-3v6zM50 98l-3-6h6zM160 68l-3 6h6z" fill="#555"/>
+        </svg>
+        <span class="badge">Preprint '26</span>
+      </div>
+      <div>
+        <div class="title"><a href="https://arxiv.org/abs/2609.32999">Tessera: Demand-Driven KV Cache Management for Retrieval-Augmented LLM Serving</a></div>
+        <div>Fei Fang*, <strong>Chung-Hsiang Lo*</strong> (Equal contribution), Yi Liu, Yifan Hua, Chen Qian.</div>
+        <div class="periodical">arXiv preprint, 2026. Under review.</div>
+        <div class="links"><a href="https://arxiv.org/pdf/2609.32999">PDF</a></div>
+      </div>
+    </li>
+
+    <li class="pub">
+      <div class="teaser">
+        <!-- Placeholder drawing: replace the <svg> with <img src="2d-tasks.png" alt=""> -->
+        <svg viewBox="0 0 210 140" aria-hidden="true" font-family="sans-serif" font-size="11" text-anchor="middle">
+          <g fill="#dbe8f6" stroke="#043361"><rect x="72" y="32" width="22" height="22"/><rect x="94" y="32" width="22" height="22"/><rect x="116" y="32" width="22" height="22"/></g>
+          <g fill="#e3f1e4" stroke="#3b7a45"><rect x="72" y="54" width="22" height="22"/><rect x="94" y="54" width="22" height="22"/><rect x="116" y="54" width="22" height="22"/></g>
+          <g fill="#222"><text x="83" y="47">1</text><text x="105" y="47">2</text><text x="127" y="47">3</text><text x="83" y="69">4</text><text x="105" y="69">5</text><text x="127" y="69">6</text></g>
+          <path d="M105 80V94" stroke="#555"/><path d="M105 99l-3-6h6z" fill="#555"/>
+          <g fill="#dbe8f6" stroke="#043361"><rect x="39" y="104" width="22" height="22"/><rect x="61" y="104" width="22" height="22"/><rect x="83" y="104" width="22" height="22"/></g>
+          <g fill="#e3f1e4" stroke="#3b7a45"><rect x="105" y="104" width="22" height="22"/><rect x="127" y="104" width="22" height="22"/><rect x="149" y="104" width="22" height="22"/></g>
+          <g fill="#222"><text x="50" y="119">1</text><text x="72" y="119">2</text><text x="94" y="119">3</text><text x="116" y="119">4</text><text x="138" y="119">5</text><text x="160" y="119">6</text></g>
+        </svg>
+        <span class="badge">EMNLP '26 Findings</span>
+      </div>
+      <div>
+        <div class="title"><a href="https://aclanthology.org/2026.findings-emnlp.1488/">When 2D Tasks Meet 1D Serialization: On Serialization Friction in Structured Tasks</a></div>
+        <div><strong>Chung-Hsiang Lo*</strong>, Lu Li* (Equal contribution), Diji Yang, Tianyu Zhang, Yunkai Zhang, Yoshua Bengio, Yi Zhang.</div>
+        <div class="periodical">Findings of the Association for Computational Linguistics: <strong>EMNLP 2026</strong>.</div>
+        <div class="links"><a href="https://aclanthology.org/2026.findings-emnlp.1488.pdf">PDF</a></div>
+      </div>
+    </li>
+
+    <li class="pub">
+      <div class="teaser">
+        <!-- Placeholder drawing: replace the <svg> with <img src="genir.png" alt=""> -->
+        <svg viewBox="0 0 210 140" aria-hidden="true" font-family="sans-serif" font-size="10" text-anchor="middle">
+          <g fill="#dbe8f6" stroke="#043361"><rect x="12" y="42" width="76" height="26" rx="3"/><rect x="122" y="42" width="76" height="26" rx="3"/></g>
+          <rect x="62" y="98" width="86" height="26" rx="3" fill="#e3f1e4" stroke="#3b7a45"/>
+          <g fill="#222"><text x="50" y="58">Text query</text><text x="160" y="58">Gen. image</text><text x="105" y="114">Retrieval</text></g>
+          <g stroke="#555" fill="none"><path d="M88 55H118M160 68V111H152M62 111H50V72"/></g>
+          <path d="M122 55l-6-3v6zM148 111l6-3v6zM50 68l-3 6h6z" fill="#555"/>
+        </svg>
+        <span class="badge">NeurIPS '25</span>
+      </div>
+      <div>
+        <div class="title"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/c87da7d6ba0fb37236df181db9c2b8ff-Abstract-Conference.html">GenIR: Generative Visual Feedback for Mental Image Retrieval</a></div>
+        <div>Diji Yang, Minghao Liu, <strong>Chung-Hsiang Lo</strong>, Yi Zhang, James Davis.</div>
+        <div class="periodical">Advances in Neural Information Processing Systems 38 <strong>(NeurIPS)</strong>, 2025.</div>
+        <div class="links"><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/c87da7d6ba0fb37236df181db9c2b8ff-Abstract-Conference.html">Paper</a></div>
+      </div>
+    </li>
+
+  </ul>
+
+  <div class="footer">Design based on the <a href="https://github.com/yaoyao-liu/minimal-light">Minimal Light</a> theme.</div>
+</section>
+
+</div>
+</body>
+</html>
